@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Upcoming reminders in the planning calendar: the activities due within 1, 3, 7 or 14 days that still have animals without an application, with their campaign kind and pending animals. The chosen window is remembered in the browser.
+
 ## [0.3.0] - 2026-11-15
 
 ### Added
