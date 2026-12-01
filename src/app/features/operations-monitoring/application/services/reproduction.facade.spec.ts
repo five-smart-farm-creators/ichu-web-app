@@ -3,7 +3,9 @@ import { ApiError } from '../../../../shared/infrastructure/http/api-error';
 import {
   CattleInformationContextFacade, type MonitoredCattleSummary,
 } from '../../../cattle-information/application/acl/cattle-information-context.facade';
+import type { HeatIndicator } from '../../domain/model/heat-indicator.model';
 import type { ReproductiveHistory } from '../../domain/model/reproductive-history.model';
+import { HeatIndicatorRepository } from '../../domain/repositories/heat-indicator.repository';
 import { ReproductiveHistoryRepository } from '../../domain/repositories/reproductive-history.repository';
 import { ReproductionFacade } from './reproduction.facade';
 
@@ -22,9 +24,21 @@ function history(cattleId: string, overrides: Partial<ReproductiveHistory> = {})
   };
 }
 
+function heatIndicator(status: HeatIndicator['status']): HeatIndicator {
+  return {
+    status,
+    estimatedOnsetAt: null,
+    criterion: { activitySigma: 2, temperatureRiseC: 0.3, minReadingsPerDay: 1 },
+    baseline: null,
+    recent: null,
+    supportingReadings: [],
+  };
+}
+
 describe('ReproductionFacade', () => {
   let facade: ReproductionFacade;
   let histories: { get: ReturnType<typeof vi.fn> };
+  let heatIndicators: { get: ReturnType<typeof vi.fn> };
   let cattleContext: { monitoredCattle: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -32,12 +46,14 @@ describe('ReproductionFacade', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 12, 12));
     histories = { get: vi.fn(async (_ranchId: string, cattleId: string) => history(cattleId)) };
+    heatIndicators = { get: vi.fn(async () => heatIndicator('NotEligible')) };
     cattleContext = { monitoredCattle: vi.fn(async () => animals) };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         ReproductionFacade,
         { provide: ReproductiveHistoryRepository, useValue: histories },
+        { provide: HeatIndicatorRepository, useValue: heatIndicators },
         { provide: CattleInformationContextFacade, useValue: cattleContext },
       ],
     });
@@ -67,6 +83,25 @@ describe('ReproductionFacade', () => {
     expect(facade.animal()?.earTag).toBe('9');
     expect(facade.daysOpen()).toBe(42);
     expect(facade.lastCalving()?.occurredAt).toBe(new Date(2026, 9, 1, 8).toISOString());
+  });
+
+  it('reads the heat indicator of the chosen female beside her history', async () => {
+    heatIndicators.get.mockResolvedValueOnce(heatIndicator('PossibleHeat'));
+
+    await facade.open('ranch-1', 'cow-1');
+
+    expect(heatIndicators.get).toHaveBeenCalledWith('ranch-1', 'cow-1');
+    expect(facade.heatIndicator()?.status).toBe('PossibleHeat');
+  });
+
+  it('keeps the history on screen when the heat indicator fails', async () => {
+    heatIndicators.get.mockRejectedValueOnce(new ApiError(0, 'network', null));
+
+    await facade.open('ranch-1', 'cow-1');
+
+    expect(facade.history()).not.toBeNull();
+    expect(facade.heatIndicator()).toBeNull();
+    expect(facade.error()).toMatchObject({ code: 'network' });
   });
 
   it('does not ask for the history of a male or of an animal outside the ranch', async () => {
