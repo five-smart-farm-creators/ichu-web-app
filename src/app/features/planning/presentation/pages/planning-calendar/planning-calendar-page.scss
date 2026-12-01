@@ -7,3 +7,46 @@
 .previous ichu-icon {
   transform: scaleX(-1);
 }
+
+.pending-panel {
+  margin-bottom: 20px;
+}
+
+.pending-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.look-ahead-field {
+  min-width: 200px;
+}
+
+.pending-panel .panel-body {
+  padding: 16px 18px;
+}
+
+.reminder-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.reminder-when {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.reminder-title {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
