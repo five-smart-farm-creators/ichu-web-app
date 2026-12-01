@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Possible heat indicator in the reproductive history of a female, from her activity index and body temperature against her own baseline, shown as a hypothesis that needs professional assessment.
+
 ## [0.3.0] - 2026-11-15
 
 ### Added
