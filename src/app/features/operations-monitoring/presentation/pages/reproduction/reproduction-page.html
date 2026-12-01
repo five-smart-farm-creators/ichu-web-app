@@ -137,6 +137,66 @@
         </div>
       </section>
 
+      @if (facade.heatIndicator(); as heat) {
+        <section class="panel heat-panel" aria-labelledby="heat-heading" [attr.aria-busy]="facade.loading()">
+          <div class="panel-head">
+            <h2 id="heat-heading">{{ 'reproduction.heat.title' | translate }}</h2>
+          </div>
+          <div class="panel-body">
+            <p><span class="badge" [class]="'badge ' + heatTone[heat.status]">{{ ('reproduction.heat.status.' + heat.status) | translate }}</span></p>
+            <p>{{ ('reproduction.heat.explanation.' + heat.status) | translate }}</p>
+            @if (heat.estimatedOnsetAt; as onset) {
+              <p><strong>{{ 'reproduction.heat.onset' | translate }}:</strong> {{ onset | localizedDate: 'short' }}</p>
+            }
+            @if (heat.baseline || heat.recent) {
+              <dl class="figure-grid heat-figures">
+                <div>
+                  <dt>{{ 'reproduction.heat.activityBaseline' | translate }}</dt>
+                  <dd>{{ measure(heat.baseline?.activityMean) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'reproduction.heat.activityRecent' | translate }}</dt>
+                  <dd>{{ measure(heat.recent?.activityMean) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'reproduction.heat.temperatureBaseline' | translate }}</dt>
+                  <dd>{{ measure(heat.baseline?.temperatureMean, 2) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'reproduction.heat.temperatureRecent' | translate }}</dt>
+                  <dd>{{ measure(heat.recent?.temperatureMean, 2) }}</dd>
+                </div>
+              </dl>
+            }
+            @if (heat.supportingReadings.length > 0) {
+              <h3 class="heat-readings-title">{{ 'reproduction.heat.readings' | translate }}</h3>
+              <div class="table-scroll">
+                <table mat-table class="data-table" [dataSource]="heat.supportingReadings" [attr.aria-label]="'reproduction.heat.readings' | translate">
+                  <ng-container matColumnDef="recordedAt">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'reproduction.heat.readingColumns.recordedAt' | translate }}</th>
+                    <td mat-cell *matCellDef="let reading">{{ reading.recordedAt | localizedDate: 'short' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="activityIndex">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'reproduction.heat.readingColumns.activityIndex' | translate }}</th>
+                    <td mat-cell *matCellDef="let reading">{{ measure(reading.activityIndex) }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="bodyTemperature">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'reproduction.heat.readingColumns.bodyTemperature' | translate }}</th>
+                    <td mat-cell *matCellDef="let reading">{{ measure(reading.bodyTemperature, 2) }}</td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="heatColumns"></tr>
+                  <tr mat-row *matRowDef="let reading; columns: heatColumns"></tr>
+                </table>
+              </div>
+            }
+            <p class="text-muted figure-note">
+              {{ 'reproduction.heat.criterion' | translate: { sigma: measure(heat.criterion.activitySigma), rise: measure(heat.criterion.temperatureRiseC) } }}
+            </p>
+            <p class="heat-note" role="note">{{ 'reproduction.heat.hypothesis' | translate }}</p>
+          </div>
+        </section>
+      }
+
       @if (history.hasHistory) {
         <div class="reproduction-grid">
           <section class="panel" aria-labelledby="intervals-heading">

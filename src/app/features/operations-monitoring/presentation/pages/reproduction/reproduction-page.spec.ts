@@ -6,7 +6,9 @@ import { of } from 'rxjs';
 import { LanguageService } from '../../../../../shared/infrastructure/i18n/language.service';
 import { CattleInformationContextFacade } from '../../../../cattle-information/application/acl/cattle-information-context.facade';
 import { IamContextFacade } from '../../../../iam/application/acl/iam-context.facade';
+import type { HeatIndicator } from '../../../domain/model/heat-indicator.model';
 import type { ReproductiveHistory } from '../../../domain/model/reproductive-history.model';
+import { HeatIndicatorRepository } from '../../../domain/repositories/heat-indicator.repository';
 import { ReproductiveHistoryRepository } from '../../../domain/repositories/reproductive-history.repository';
 import { ReproductionPage } from './reproduction-page';
 
@@ -15,6 +17,20 @@ const translations = {
   reproduction: {
     title: 'Reproduction',
     summary: { title: 'Figures' },
+    heat: {
+      title: 'Possible heat',
+      status: { PossibleHeat: 'Possible heat', NoDeviation: 'No deviation' },
+      explanation: { PossibleHeat: 'Above the baseline.', NoDeviation: 'Within the baseline.' },
+      onset: 'Estimated onset',
+      activityBaseline: 'Activity index, baseline',
+      activityRecent: 'Activity index, last 24 hours',
+      temperatureBaseline: 'Body temperature, baseline (°C)',
+      temperatureRecent: 'Body temperature, last 24 hours (°C)',
+      criterion: 'Criterion: sigma {{sigma}}, rise {{rise}} °C.',
+      readings: 'Readings that support the indicator',
+      readingColumns: { recordedAt: 'Recorded', activityIndex: 'Activity index', bodyTemperature: 'Body temperature (°C)' },
+      hypothesis: 'Hypothesis; requires professional assessment. It is not a diagnosis.',
+    },
     kpi: {
       pregnancies: 'Confirmed pregnancies',
       services: 'Breeding services',
@@ -59,12 +75,23 @@ const history: ReproductiveHistory = {
   pregnanciesConfirmed: 1,
 };
 
+const notEligible: HeatIndicator = {
+  status: 'NotEligible',
+  estimatedOnsetAt: null,
+  criterion: { activitySigma: 2, temperatureRiseC: 0.3, minReadingsPerDay: 1 },
+  baseline: null,
+  recent: null,
+  supportingReadings: [],
+};
+
 describe('ReproductionPage', () => {
   let histories: { get: ReturnType<typeof vi.fn> };
+  let heatIndicators: { get: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     TestBed.resetTestingModule();
     histories = { get: vi.fn(async () => history) };
+    heatIndicators = { get: vi.fn(async () => notEligible) };
   });
 
   afterEach(() => {
@@ -89,6 +116,7 @@ describe('ReproductionPage', () => {
         LanguageService,
         { provide: IamContextFacade, useValue: context },
         { provide: ReproductiveHistoryRepository, useValue: histories },
+        { provide: HeatIndicatorRepository, useValue: heatIndicators },
         {
           provide: CattleInformationContextFacade,
           useValue: {
@@ -153,6 +181,29 @@ describe('ReproductionPage', () => {
 
     const text: string = fixture.nativeElement.textContent ?? '';
     expect(text).toContain('It is 1 month old and is in the Heifer stage.');
+  });
+
+  it('shows a possible heat with its onset, the baseline against the last 24 hours, and the hypothesis note', async () => {
+    heatIndicators.get.mockResolvedValueOnce({
+      status: 'PossibleHeat',
+      estimatedOnsetAt: '2026-11-10T14:00:00Z',
+      criterion: { activitySigma: 2, temperatureRiseC: 0.3, minReadingsPerDay: 1 },
+      baseline: { activityMean: 10, activityStdDev: 2, temperatureMean: 38.5, days: 7 },
+      recent: { activityMean: 20, temperatureMean: 38.9, readingCount: 24 },
+      supportingReadings: [{ recordedAt: '2026-11-10T14:00:00Z', activityIndex: 21, bodyTemperature: 39 }],
+    });
+    const fixture = create();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await fixture.componentInstance.facade.selectAnimal('cattle-1');
+    await new Promise(resolve => setTimeout(resolve));
+    fixture.detectChanges();
+
+    const text: string = fixture.nativeElement.textContent ?? '';
+    expect(text).toContain('Estimated onset');
+    expect(text).toContain('38.9');
+    expect(text).toContain('Readings that support the indicator');
+    expect(text).toContain('Hypothesis; requires professional assessment. It is not a diagnosis.');
   });
 
   it('lists the females only, so a male cannot be chosen for a reproductive record', async () => {
