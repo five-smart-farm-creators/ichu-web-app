@@ -1083,7 +1083,20 @@
       "upcoming": "Próximos 7 días",
       "overdue": "Atrasadas",
       "noUpcoming": "No hay actividades programadas para los próximos 7 días.",
-      "noOverdue": "No hay actividades atrasadas."
+      "noOverdue": "No hay actividades atrasadas.",
+      "pending": {
+        "title": "Recordatorios próximos",
+        "lookAhead": "Periodo a revisar",
+        "days": {
+          "one": "{{count}} día",
+          "other": "{{count}} días"
+        },
+        "pendingAnimals": {
+          "one": "{{count}} animal pendiente",
+          "other": "{{count}} animales pendientes"
+        },
+        "empty": "No hay actividades con animales pendientes en el periodo elegido."
+      }
     },
     "activities": {
       "schedule": {

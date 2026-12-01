@@ -1083,7 +1083,20 @@
       "upcoming": "Upcoming 7 days",
       "overdue": "Overdue",
       "noUpcoming": "No activities due in the next 7 days.",
-      "noOverdue": "No overdue activities."
+      "noOverdue": "No overdue activities.",
+      "pending": {
+        "title": "Upcoming reminders",
+        "lookAhead": "Look ahead",
+        "days": {
+          "one": "{{count}} day",
+          "other": "{{count}} days"
+        },
+        "pendingAnimals": {
+          "one": "{{count}} animal pending",
+          "other": "{{count}} animals pending"
+        },
+        "empty": "No activities with pending animals fall in the chosen window."
+      }
     },
     "activities": {
       "schedule": {
