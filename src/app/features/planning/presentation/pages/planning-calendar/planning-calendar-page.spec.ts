@@ -14,13 +14,18 @@ import { PlanningCalendarPage } from './planning-calendar-page';
 const translations = {
   planning: {
     calendar: { title: 'Calendar', viewGrid: 'Month grid', viewAgenda: 'Agenda', ranchWide: 'Whole ranch', pickDay: 'Select a day' },
-    reminders: { upcoming: 'Upcoming 7 days', overdue: 'Overdue', noUpcoming: 'Nothing upcoming', noOverdue: 'Nothing overdue' },
-    pending: {
-      title: 'Upcoming reminders',
-      lookAhead: 'Look ahead',
-      days: { one: '{{count}} day', other: '{{count}} days' },
-      pendingAnimals: { one: '{{count}} animal pending', other: '{{count}} animals pending' },
-      empty: 'Nothing pending',
+    reminders: {
+      upcoming: 'Upcoming 7 days',
+      overdue: 'Overdue',
+      noUpcoming: 'Nothing upcoming',
+      noOverdue: 'Nothing overdue',
+      pending: {
+        title: 'Upcoming reminders',
+        lookAhead: 'Look ahead',
+        days: { one: '{{count}} day', other: '{{count}} days' },
+        pendingAnimals: { one: '{{count}} animal pending', other: '{{count}} animals pending' },
+        empty: 'Nothing pending',
+      },
     },
     kind: { Sanitary: 'Sanitary', Reproductive: 'Reproductive' },
     state: { Scheduled: 'Scheduled', Overdue: 'Overdue', overdueOne: 'Overdue by 1 day', overdueDays: 'Overdue by {{count}} days' },
