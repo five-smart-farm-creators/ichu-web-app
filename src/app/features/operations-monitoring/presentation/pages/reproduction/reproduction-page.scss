@@ -30,6 +30,24 @@
   font-size: .8125rem;
 }
 
+.heat-panel {
+  margin-top: 20px;
+}
+
+.heat-figures {
+  margin-top: 16px;
+}
+
+.heat-readings-title {
+  margin: 16px 0 8px;
+  font-size: .875rem;
+}
+
+.heat-note {
+  margin: 14px 0 0;
+  font-weight: 650;
+}
+
 .reproduction-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);

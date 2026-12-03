@@ -1281,6 +1281,34 @@
     "summary": {
       "title": "Indicadores"
     },
+    "heat": {
+      "title": "Posible celo",
+      "status": {
+        "PossibleHeat": "Posible celo",
+        "NoDeviation": "Sin desviación",
+        "InsufficientBaseline": "Datos insuficientes",
+        "NotEligible": "No aplica"
+      },
+      "explanation": {
+        "PossibleHeat": "La actividad y la temperatura corporal de las últimas 24 horas superan la línea base de este animal.",
+        "NoDeviation": "La actividad y la temperatura corporal de las últimas 24 horas se mantienen dentro de la línea base de este animal.",
+        "InsufficientBaseline": "Cada uno de los 7 días anteriores a las últimas 24 horas necesita lecturas para calcular el indicador.",
+        "NotEligible": "El indicador aplica a hembras en etapa de vaquilla o vaca lechera."
+      },
+      "onset": "Inicio estimado",
+      "activityBaseline": "Índice de actividad, línea base",
+      "activityRecent": "Índice de actividad, últimas 24 horas",
+      "temperatureBaseline": "Temperatura corporal, línea base (°C)",
+      "temperatureRecent": "Temperatura corporal, últimas 24 horas (°C)",
+      "criterion": "Criterio: actividad al menos {{sigma}} desviaciones estándar por encima de la línea base, y temperatura corporal al menos {{rise}} °C por encima de ella.",
+      "readings": "Lecturas que sustentan el indicador",
+      "readingColumns": {
+        "recordedAt": "Registrada",
+        "activityIndex": "Índice de actividad",
+        "bodyTemperature": "Temperatura corporal (°C)"
+      },
+      "hypothesis": "Hipótesis; requiere evaluación profesional. No es un diagnóstico."
+    },
     "kpi": {
       "pregnancies": "Preñeces confirmadas",
       "services": "Servicios reproductivos",

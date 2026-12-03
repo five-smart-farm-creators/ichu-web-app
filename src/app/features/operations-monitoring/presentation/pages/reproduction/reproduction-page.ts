@@ -21,9 +21,11 @@ import { LocalizedDatePipe } from '../../../../../shared/presentation/localized-
 import { PluralPipe, pluralTranslationKey } from '../../../../../shared/presentation/plural.pipe';
 import { LivestockOperationRecorder } from '../../../application/services/livestock-operation-recorder';
 import { ReproductionFacade } from '../../../application/services/reproduction.facade';
+import { type HeatIndicatorStatus } from '../../../domain/model/heat-indicator.model';
 import { type OperationType, registrableTypes } from '../../../domain/model/livestock-operation.model';
 import { type ReproductiveTimelineEntry } from '../../../domain/model/reproductive-history.model';
 import { MONITORING_DIALOG_CONFIG } from '../../components/monitoring-dialog';
+import { formatMeasure } from '../../monitoring-format';
 import { RecordOperationDialog, type RecordOperationCopy, type RecordOperationData } from '../../components/record-operation-dialog';
 
 /** The three buttons of the page: a breeding service, a pregnancy diagnosis, and a calving, abortion or heat. */
@@ -48,6 +50,16 @@ const RECORD_COPY: Readonly<Record<RecordKind, RecordOperationCopy>> = {
 };
 
 const INTERVAL_COLUMNS = ['calving', 'conception', 'daysOpen'];
+
+const HEAT_READING_COLUMNS = ['recordedAt', 'activityIndex', 'bodyTemperature'];
+
+/** Only a possible heat draws attention; the other outcomes read as neutral. */
+const HEAT_TONE: Readonly<Record<HeatIndicatorStatus, string>> = {
+  PossibleHeat: 'warning',
+  NoDeviation: 'neutral',
+  InsufficientBaseline: 'neutral',
+  NotEligible: 'neutral',
+};
 
 /** The reproductive history of one female: her figures, intervals and dated events, with the records that the account may add. */
 @Component({
@@ -80,6 +92,8 @@ export class ReproductionPage {
   private readonly language = inject(LanguageService);
   readonly routeCattleId = toSignal(this.route.paramMap.pipe(map(params => params.get('cattleId'))), { initialValue: null });
   readonly intervalColumns = INTERVAL_COLUMNS;
+  readonly heatColumns = HEAT_READING_COLUMNS;
+  readonly heatTone = HEAT_TONE;
   readonly dateLocale = computed(() => formatLocaleTag(this.language.current()));
   readonly ratioFormat = computed(() => new Intl.NumberFormat(this.dateLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   readonly notice = signal<string | null>(null);
@@ -108,6 +122,11 @@ export class ReproductionPage {
 
   chooseFemale(cattleId: string): void {
     void this.facade.selectAnimal(cattleId || null);
+  }
+
+  /** Numbers follow the language; a missing value reads as a dash. */
+  measure(value: number | null | undefined, fractionDigits = 1): string {
+    return formatMeasure(value, this.dateLocale(), fractionDigits);
   }
 
   openRecord(kind: RecordKind): void {

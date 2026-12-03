@@ -1281,6 +1281,34 @@
     "summary": {
       "title": "Figures"
     },
+    "heat": {
+      "title": "Possible heat",
+      "status": {
+        "PossibleHeat": "Possible heat",
+        "NoDeviation": "No deviation",
+        "InsufficientBaseline": "Not enough data",
+        "NotEligible": "Not applicable"
+      },
+      "explanation": {
+        "PossibleHeat": "Activity and body temperature in the last 24 hours are above this animal's baseline.",
+        "NoDeviation": "Activity and body temperature in the last 24 hours are within this animal's baseline.",
+        "InsufficientBaseline": "Each of the 7 days before the last 24 hours needs readings before the indicator can be calculated.",
+        "NotEligible": "The indicator applies to females in the heifer or milking cow stage."
+      },
+      "onset": "Estimated onset",
+      "activityBaseline": "Activity index, baseline",
+      "activityRecent": "Activity index, last 24 hours",
+      "temperatureBaseline": "Body temperature, baseline (°C)",
+      "temperatureRecent": "Body temperature, last 24 hours (°C)",
+      "criterion": "Criterion: activity at least {{sigma}} standard deviations above the baseline, and body temperature at least {{rise}} °C above it.",
+      "readings": "Readings that support the indicator",
+      "readingColumns": {
+        "recordedAt": "Recorded",
+        "activityIndex": "Activity index",
+        "bodyTemperature": "Body temperature (°C)"
+      },
+      "hypothesis": "Hypothesis; requires professional assessment. It is not a diagnosis."
+    },
     "kpi": {
       "pregnancies": "Confirmed pregnancies",
       "services": "Breeding services",
