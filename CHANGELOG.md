@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Possible heat indicator in the reproductive history of a female, from her activity index and body temperature against her own baseline, shown as a hypothesis that needs professional assessment.
+- Water troughs are shown again, with their lot, temperature range, registration and assignment of a water controller.
+- Water trough status in the water troughs list: the latest water temperature with its capture time, the range status against the band, the controller communication and the heater state, and a 24-hour history with a chart against the band and a table; the Excel and PDF exports include the new columns.
 
 ## [0.3.0] - 2026-11-15
 
