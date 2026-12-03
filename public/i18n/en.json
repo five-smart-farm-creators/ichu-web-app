@@ -63,6 +63,7 @@
     "lots": "Lots",
     "animalProfile": "Animal profile",
     "iotDevices": "IoT devices",
+    "waterTroughs": "Water troughs",
     "edgeGateways": "Edge gateways",
     "monitoring": "Monitoring",
     "monitoringCattle": "Animal monitoring",
@@ -529,6 +530,7 @@
     "areaNavigation": "IoT device areas",
     "tabs": {
       "devices": "Devices",
+      "waterTroughs": "Water troughs",
       "gateways": "Edge gateways"
     },
     "type": {
@@ -566,7 +568,7 @@
     },
     "inventory": {
       "title": "IoT devices",
-      "lead": "Register smart collars, assign them to animals, and track battery, communication, and maintenance.",
+      "lead": "Register smart collars and water controllers, assign them to animals and troughs, and track battery, communication, and maintenance.",
       "register": "Register device",
       "filters": "Device filters",
       "allTypes": "All types",
@@ -611,9 +613,13 @@
     },
     "assign": {
       "collarTitle": "Assign collar",
+      "controllerTitle": "Assign water controller",
       "collarLead": "Choose an active animal that has no collar. The collar reports the animal's activity and location.",
+      "controllerLead": "Choose a water trough that has no controller. The controller reports the trough temperature.",
       "animal": "Active animal without a collar",
+      "trough": "Water trough without a controller",
       "noAnimals": "Every active animal already has a collar.",
+      "noTroughs": "Every water trough already has a controller.",
       "submit": "Assign",
       "saved": "Device assigned."
     },
@@ -638,6 +644,91 @@
     "validation": {
       "serialRequired": "Enter a serial number of up to 50 characters.",
       "reasonRequired": "Enter a reason of up to 120 characters."
+    }
+  },
+  "waterTroughs": {
+    "noLot": "No lot",
+    "unknownLot": "Lot not listed",
+    "fields": {
+      "name": "Name",
+      "lot": "Lot",
+      "temperatureRange": "Temperature range",
+      "minimum": "Minimum (°C)",
+      "maximum": "Maximum (°C)"
+    },
+    "list": {
+      "title": "Water troughs",
+      "lead": "Name each drinking place and set the temperature band it will be checked against.",
+      "register": "Register water trough",
+      "loading": "Loading water troughs",
+      "tableLabel": "Water troughs of the ranch",
+      "actions": "Actions",
+      "setRange": "Set range",
+      "rangeValue": "{{minimum}} °C to {{maximum}} °C",
+      "noRange": "No range set",
+      "emptyTitle": "No water troughs yet",
+      "empty": "No water troughs are registered in this ranch.",
+      "emptyManage": "Register the first water trough to start the list."
+    },
+    "register": {
+      "title": "Register water trough",
+      "lead": "Registering a water trough does not use a collar. The lot is optional.",
+      "submit": "Register water trough",
+      "saved": "Water trough registered."
+    },
+    "range": {
+      "title": "Set temperature range",
+      "lead": "Set the band the trough will be checked against.",
+      "submit": "Save range",
+      "saved": "Temperature range saved."
+    },
+    "validation": {
+      "nameRequired": "Enter a name of up to 80 characters.",
+      "temperatureLimits": "Enter a temperature from -10 to 60 °C.",
+      "temperatureOrder": "The minimum must be lower than the maximum, with at most one decimal."
+    },
+    "status": {
+      "fields": {
+        "waterTemperature": "Water temperature",
+        "capturedAt": "Captured at",
+        "measurement": "Measurement",
+        "rangeStatus": "Range status",
+        "controller": "Controller",
+        "lastCommunication": "Last communication",
+        "heater": "Heater"
+      },
+      "controller": {
+        "NoController": "No controller",
+        "NoReadings": "No readings yet",
+        "Communicating": "Communicating",
+        "NoCommunication": "No communication"
+      },
+      "measurement": {
+        "Unavailable": "No reading",
+        "Invalid": "Invalid reading",
+        "Valid": "Valid"
+      },
+      "range": {
+        "NotConfigured": "No range set",
+        "Unavailable": "Unavailable",
+        "BelowRange": "Below range",
+        "WithinRange": "Within range",
+        "AboveRange": "Above range"
+      },
+      "heater": {
+        "On": "On",
+        "Off": "Off"
+      },
+      "loadFailed": "The water status could not be loaded, so the troughs are listed without it.",
+      "history": {
+        "action": "History",
+        "title": "Water temperature history",
+        "lead": "Readings captured in the last 24 hours, against the temperature band of the trough.",
+        "chart": "Water temperature over the last 24 hours",
+        "loading": "Loading readings",
+        "empty": "No readings were captured in the last 24 hours.",
+        "truncated": "Showing the first {{shown}} of {{total}} readings of the last 24 hours."
+      }
     }
   },
   "gateways": {
@@ -1083,7 +1174,20 @@
       "upcoming": "Upcoming 7 days",
       "overdue": "Overdue",
       "noUpcoming": "No activities due in the next 7 days.",
-      "noOverdue": "No overdue activities."
+      "noOverdue": "No overdue activities.",
+      "pending": {
+        "title": "Upcoming reminders",
+        "lookAhead": "Look ahead",
+        "days": {
+          "one": "{{count}} day",
+          "other": "{{count}} days"
+        },
+        "pendingAnimals": {
+          "one": "{{count}} animal pending",
+          "other": "{{count}} animals pending"
+        },
+        "empty": "No activities with pending animals fall in the chosen window."
+      }
     },
     "activities": {
       "schedule": {
@@ -1176,6 +1280,34 @@
     },
     "summary": {
       "title": "Figures"
+    },
+    "heat": {
+      "title": "Possible heat",
+      "status": {
+        "PossibleHeat": "Possible heat",
+        "NoDeviation": "No deviation",
+        "InsufficientBaseline": "Not enough data",
+        "NotEligible": "Not applicable"
+      },
+      "explanation": {
+        "PossibleHeat": "Activity and body temperature in the last 24 hours are above this animal's baseline.",
+        "NoDeviation": "Activity and body temperature in the last 24 hours are within this animal's baseline.",
+        "InsufficientBaseline": "Each of the 7 days before the last 24 hours needs readings before the indicator can be calculated.",
+        "NotEligible": "The indicator applies to females in the heifer or milking cow stage."
+      },
+      "onset": "Estimated onset",
+      "activityBaseline": "Activity index, baseline",
+      "activityRecent": "Activity index, last 24 hours",
+      "temperatureBaseline": "Body temperature, baseline (°C)",
+      "temperatureRecent": "Body temperature, last 24 hours (°C)",
+      "criterion": "Criterion: activity at least {{sigma}} standard deviations above the baseline, and body temperature at least {{rise}} °C above it.",
+      "readings": "Readings that support the indicator",
+      "readingColumns": {
+        "recordedAt": "Recorded",
+        "activityIndex": "Activity index",
+        "bodyTemperature": "Body temperature (°C)"
+      },
+      "hypothesis": "Hypothesis; requires professional assessment. It is not a diagnosis."
     },
     "kpi": {
       "pregnancies": "Confirmed pregnancies",

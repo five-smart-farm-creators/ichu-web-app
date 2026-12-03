@@ -3,24 +3,29 @@ import { ApiError, toApiError } from '../../../../shared/infrastructure/http/api
 import {
   CattleInformationContextFacade, type MonitoredCattleSummary,
 } from '../../../cattle-information/application/acl/cattle-information-context.facade';
+import type { HeatIndicator } from '../../domain/model/heat-indicator.model';
 import {
   currentDaysOpen, latestCalving, pregnancyInProgress, reproductiveTimeline, type ReproductiveHistory,
 } from '../../domain/model/reproductive-history.model';
+import { HeatIndicatorRepository } from '../../domain/repositories/heat-indicator.repository';
 import { ReproductiveHistoryRepository } from '../../domain/repositories/reproductive-history.repository';
 
 /** Coordinates the reproductive history of one female: the picker, her history and the figures derived from it. */
 @Injectable()
 export class ReproductionFacade {
   private readonly histories = inject(ReproductiveHistoryRepository);
+  private readonly heatIndicators = inject(HeatIndicatorRepository);
   private readonly cattleContext = inject(CattleInformationContextFacade);
   private ranchId: string | null = null;
   private cattleId: string | null = null;
   private historyRequest = 0;
+  private heatRequest = 0;
 
   /** Females only, active ones first, each group by ear tag. */
   readonly females = signal<readonly MonitoredCattleSummary[]>([]);
   readonly animal = signal<MonitoredCattleSummary | null>(null);
   readonly history = signal<ReproductiveHistory | null>(null);
+  readonly heatIndicator = signal<HeatIndicator | null>(null);
   readonly loading = signal(false);
   readonly error = signal<ApiError | null>(null);
 
@@ -64,17 +69,18 @@ export class ReproductionFacade {
     const animal = this.females().find(item => item.cattleId === cattleId) ?? null;
     this.animal.set(animal);
     if (!animal) return;
-    await this.loadHistory();
+    await Promise.all([this.loadHistory(), this.loadHeatIndicator()]);
   }
 
-  /** Reloads the history of the selected female, for example after a record was saved from a dialog. */
-  refresh(): Promise<void> {
-    return this.loadHistory();
+  /** Reloads the history and the heat indicator of the selected female, for example after a record was saved from a dialog. */
+  async refresh(): Promise<void> {
+    await Promise.all([this.loadHistory(), this.loadHeatIndicator()]);
   }
 
   private resetAnimal(): void {
     this.animal.set(null);
     this.history.set(null);
+    this.heatIndicator.set(null);
     this.error.set(null);
   }
 
@@ -104,6 +110,23 @@ export class ReproductionFacade {
       }
     } finally {
       if (request === this.historyRequest) this.loading.set(false);
+    }
+  }
+
+  /** The indicator is read beside the history and may fail alone, so a failure leaves the history on screen. */
+  private async loadHeatIndicator(): Promise<void> {
+    const ranchId = this.ranchId;
+    const cattleId = this.cattleId;
+    if (!ranchId || !cattleId) return;
+    const request = ++this.heatRequest;
+    try {
+      const indicator = await this.heatIndicators.get(ranchId, cattleId);
+      if (request === this.heatRequest) this.heatIndicator.set(indicator);
+    } catch (error) {
+      if (request === this.heatRequest) {
+        this.heatIndicator.set(null);
+        this.error.set(toApiError(error));
+      }
     }
   }
 }

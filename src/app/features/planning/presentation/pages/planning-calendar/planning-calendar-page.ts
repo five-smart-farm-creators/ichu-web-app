@@ -1,7 +1,9 @@
 import { formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { currentRanchLabel } from '../../../../../core/layout/ranch-label';
 import { IamContextFacade } from '../../../../iam/application/acl/iam-context.facade';
@@ -11,9 +13,14 @@ import { ApiErrorMessagePipe } from '../../../../../shared/presentation/api-erro
 import { ExportFormat, ExportMenu } from '../../../../../shared/presentation/export/export-menu';
 import { ExportColumn, TableExportService } from '../../../../../shared/presentation/export/table-export.service';
 import { Icon } from '../../../../../shared/presentation/icon';
+import { LocalizedDatePipe } from '../../../../../shared/presentation/localized-date.pipe';
+import { PluralPipe } from '../../../../../shared/presentation/plural.pipe';
 import { PLANNING_STATE_LIMIT, PlanningCalendarFacade } from '../../../application/services/planning-calendar.facade';
 import { type PlannedActivityEntry } from '../../../domain/model/planned-activity.model';
 import { type CalendarDay, monthGrid } from '../../../domain/model/planning-calendar';
+import {
+  DEFAULT_REMINDER_LEAD_DAYS, isReminderLeadDays, REMINDER_LEAD_DAYS, type ReminderLeadDays,
+} from '../../../domain/model/planning-reminder.model';
 import { localDay, parseLocalDay } from '../../../domain/model/planning-time';
 import { activityStateKey } from '../../activity-state';
 import { ActivityDetailDialog } from '../../components/activity-detail-dialog';
@@ -23,10 +30,41 @@ import { ScheduleActivityDialog } from '../../components/schedule-activity-dialo
 
 type CalendarView = 'calendar' | 'agenda';
 
-/** Shows the month grid with activity counts, the selected day, the agenda, and the reminders for the next 7 days and the overdue work. */
+const REMINDER_LEAD_STORAGE_KEY = 'ichu.planning.reminderLeadDays';
+
+/** Falls back to the default window when storage is blocked or holds a value the selector no longer offers. */
+function readStoredLeadDays(): ReminderLeadDays {
+  try {
+    const stored = Number(localStorage.getItem(REMINDER_LEAD_STORAGE_KEY));
+    return isReminderLeadDays(stored) ? stored : DEFAULT_REMINDER_LEAD_DAYS;
+  } catch {
+    return DEFAULT_REMINDER_LEAD_DAYS;
+  }
+}
+
+function storeLeadDays(leadDays: ReminderLeadDays): void {
+  try {
+    localStorage.setItem(REMINDER_LEAD_STORAGE_KEY, String(leadDays));
+  } catch {
+    // Blocked storage means the choice lasts only for this visit, which is acceptable.
+  }
+}
+
+/** Shows the month grid with activity counts, the selected day, the agenda, the reminders for the next 7 days, the overdue work, and the pending reminders for a chosen window. */
 @Component({
   selector: 'ichu-planning-calendar-page',
-  imports: [ApiErrorMessagePipe, ExportMenu, Icon, MatProgressBarModule, PlannedActivityRow, TranslatePipe],
+  imports: [
+    ApiErrorMessagePipe,
+    ExportMenu,
+    Icon,
+    LocalizedDatePipe,
+    MatFormFieldModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    PlannedActivityRow,
+    PluralPipe,
+    TranslatePipe,
+  ],
   providers: [PlanningCalendarFacade],
   templateUrl: './planning-calendar-page.html',
   styleUrl: './planning-calendar-page.scss',
@@ -62,8 +100,10 @@ export class PlanningCalendarPage {
   readonly notice = signal<string | null>(null);
   readonly exporting = signal(false);
   readonly exportFailed = signal(false);
+  readonly leadDayOptions = REMINDER_LEAD_DAYS;
 
   constructor() {
+    void this.facade.setLeadDays(readStoredLeadDays());
     effect(() => {
       const ranchId = this.context.currentRanchId();
       untracked(() => {
@@ -75,6 +115,11 @@ export class PlanningCalendarPage {
 
   shift(months: number): void {
     void this.facade.shiftMonth(months);
+  }
+
+  changeLeadDays(leadDays: ReminderLeadDays): void {
+    storeLeadDays(leadDays);
+    void this.facade.setLeadDays(leadDays);
   }
 
   /** Selecting the selected day again clears the selection, so the list returns to its hint. */

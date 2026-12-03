@@ -73,6 +73,36 @@
       </article>
     </section>
 
+    <section class="panel pending-panel" aria-labelledby="pending-reminders-heading">
+      <div class="panel-head pending-head">
+        <h2 id="pending-reminders-heading">{{ 'planning.reminders.pending.title' | translate }}</h2>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="look-ahead-field">
+          <mat-label>{{ 'planning.reminders.pending.lookAhead' | translate }}</mat-label>
+          <mat-select [value]="facade.leadDays()" (selectionChange)="changeLeadDays($event.value)">
+            @for (days of leadDayOptions; track days) {
+              <mat-option [value]="days">{{ 'planning.reminders.pending.days' | plural: days }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="panel-body">
+        <ul class="activity-list">
+          @for (reminder of facade.pendingReminders(); track reminder.activityId) {
+            <li class="reminder-item">
+              <span class="reminder-when">{{ reminder.scheduledAt | localizedDate: 'short' }}</span>
+              <strong class="reminder-title">{{ reminder.title }}</strong>
+              @if (reminder.campaignKind; as kind) {
+                <span class="badge neutral">{{ 'planning.kind.' + kind | translate }}</span>
+              }
+              <span class="badge warning">{{ 'planning.reminders.pending.pendingAnimals' | plural: reminder.pendingCattleCount }}</span>
+            </li>
+          } @empty {
+            <li class="text-muted">{{ 'planning.reminders.pending.empty' | translate }}</li>
+          }
+        </ul>
+      </div>
+    </section>
+
     <section class="panel" [attr.aria-busy]="facade.loading()">
       <div class="calendar-toolbar">
         <div class="month-nav">
