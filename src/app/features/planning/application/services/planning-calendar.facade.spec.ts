@@ -3,10 +3,20 @@ import {
   CattleInformationContextFacade, type MonitoredCattleSummary,
 } from '../../../cattle-information/application/acl/cattle-information-context.facade';
 import type { ActivityApplication, PlannedActivity } from '../../domain/model/planned-activity.model';
+import type { PlanningReminder } from '../../domain/model/planning-reminder.model';
 import { PlannedActivityRepository } from '../../domain/repositories/planned-activity.repository';
+import { PlanningReminderRepository } from '../../domain/repositories/planning-reminder.repository';
 import { PLANNING_STATE_LIMIT, PlanningCalendarFacade } from './planning-calendar.facade';
 
 const animals: MonitoredCattleSummary[] = [{ cattleId: 'cattle-1', earTag: '101', status: 'Active', lifeStage: 'Calf', sex: 'Female' }];
+const pendingReminder: PlanningReminder = {
+  activityId: 'tomorrow',
+  title: 'Activity tomorrow',
+  campaignId: null,
+  campaignKind: 'Sanitary',
+  scheduledAt: '2026-11-12T09:00:00.000Z',
+  pendingCattleCount: 2,
+};
 
 function activity(id: string, scheduledAt: Date, cattleId: string | null = null): PlannedActivity {
   return { id, campaignId: null, cattleId, title: 'Activity ' + id, scheduledAt: scheduledAt.toISOString() };
@@ -20,6 +30,7 @@ describe('PlanningCalendarFacade', () => {
   let facade: PlanningCalendarFacade;
   let activities: { calendar: ReturnType<typeof vi.fn>; listApplications: ReturnType<typeof vi.fn> };
   let cattleContext: { monitoredCattle: ReturnType<typeof vi.fn> };
+  let reminders: { list: ReturnType<typeof vi.fn> };
   let monthActivities: PlannedActivity[];
 
   beforeEach(() => {
@@ -37,11 +48,13 @@ describe('PlanningCalendarFacade', () => {
       listApplications: vi.fn(async (_ranchId: string, activityId: string) => (activityId === 'done' ? [application('done')] : [])),
     };
     cattleContext = { monitoredCattle: vi.fn(async () => animals) };
+    reminders = { list: vi.fn(async () => [pendingReminder]) };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         PlanningCalendarFacade,
         { provide: PlannedActivityRepository, useValue: activities },
+        { provide: PlanningReminderRepository, useValue: reminders },
         { provide: CattleInformationContextFacade, useValue: cattleContext },
       ],
     });
@@ -108,6 +121,18 @@ describe('PlanningCalendarFacade', () => {
     await facade.shiftMonth(1);
 
     expect(facade.limited()).toBe(false);
+  });
+
+  it('loads the pending reminders for the default look-ahead window and reloads them when it changes', async () => {
+    await facade.open('ranch-1');
+
+    expect(reminders.list).toHaveBeenCalledWith('ranch-1', 3);
+    expect(facade.pendingReminders()).toEqual([pendingReminder]);
+
+    await facade.setLeadDays(14);
+
+    expect(reminders.list).toHaveBeenLastCalledWith('ranch-1', 14);
+    expect(facade.leadDays()).toBe(14);
   });
 
   it('moves to another month and clears the selected day, which may now be outside it', async () => {

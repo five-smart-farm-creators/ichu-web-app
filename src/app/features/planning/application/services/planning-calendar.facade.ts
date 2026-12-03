@@ -8,8 +8,12 @@ import {
   activityProgress, activityReminders, type PlannedActivityEntry,
 } from '../../domain/model/planned-activity.model';
 import { monthPeriod, type PlanningPeriod, reminderPeriod } from '../../domain/model/planning-calendar';
+import {
+  DEFAULT_REMINDER_LEAD_DAYS, type PlanningReminder, type ReminderLeadDays,
+} from '../../domain/model/planning-reminder.model';
 import { localDay, startOfMonth } from '../../domain/model/planning-time';
 import { PlannedActivityRepository } from '../../domain/repositories/planned-activity.repository';
+import { PlanningReminderRepository } from '../../domain/repositories/planning-reminder.repository';
 
 /** Applications are read for at most this many activities per period, so a busy month cannot flood the API. */
 export const PLANNING_STATE_LIMIT = 200;
@@ -21,10 +25,12 @@ const STATE_REQUEST_CONCURRENCY = 4;
 @Injectable()
 export class PlanningCalendarFacade {
   private readonly activities = inject(PlannedActivityRepository);
+  private readonly reminderRepository = inject(PlanningReminderRepository);
   private readonly cattleContext = inject(CattleInformationContextFacade);
   private ranchId: string | null = null;
   private monthRequest = 0;
   private reminderRequest = 0;
+  private pendingRequest = 0;
 
   readonly visibleMonth = signal(startOfMonth(new Date()));
   readonly selectedDay = signal<string | null>(null);
@@ -32,6 +38,8 @@ export class PlanningCalendarFacade {
   readonly animals = signal<readonly MonitoredCattleSummary[]>([]);
   readonly monthEntries = signal<readonly PlannedActivityEntry[]>([]);
   readonly reminderEntries = signal<readonly PlannedActivityEntry[]>([]);
+  readonly leadDays = signal<ReminderLeadDays>(DEFAULT_REMINDER_LEAD_DAYS);
+  readonly pendingReminders = signal<readonly PlanningReminder[]>([]);
   readonly limited = signal(false);
   readonly loading = signal(false);
   readonly error = signal<ApiError | null>(null);
@@ -69,15 +77,22 @@ export class PlanningCalendarFacade {
     this.animals.set([]);
     this.monthEntries.set([]);
     this.reminderEntries.set([]);
+    this.pendingReminders.set([]);
     this.limited.set(false);
     this.error.set(null);
     if (!ranchId) return;
     await Promise.all([this.loadAnimals(ranchId), this.reload()]);
   }
 
-  /** Reloads both windows, for example after an activity was scheduled or an application recorded. */
+  /** Reloads the windows, for example after an activity was scheduled or an application recorded. */
   async reload(): Promise<void> {
-    await Promise.all([this.loadMonth(), this.loadReminders()]);
+    await Promise.all([this.loadMonth(), this.loadReminders(), this.loadPendingReminders()]);
+  }
+
+  /** Changes the look-ahead window of the pending reminders; the other windows do not depend on it. */
+  setLeadDays(leadDays: ReminderLeadDays): Promise<void> {
+    this.leadDays.set(leadDays);
+    return this.loadPendingReminders();
   }
 
   private async loadAnimals(ranchId: string): Promise<void> {
@@ -131,6 +146,19 @@ export class PlanningCalendarFacade {
       if (request === this.reminderRequest) this.reminderEntries.set(entries);
     } catch (error) {
       if (request === this.reminderRequest) this.error.set(toApiError(error));
+    }
+  }
+
+  /** The server counts the animals still pending for each activity in the window, so the screen does not recount them. */
+  private async loadPendingReminders(): Promise<void> {
+    const ranchId = this.ranchId;
+    if (!ranchId) return;
+    const request = ++this.pendingRequest;
+    try {
+      const reminders = await this.reminderRepository.list(ranchId, this.leadDays());
+      if (request === this.pendingRequest) this.pendingReminders.set(reminders);
+    } catch (error) {
+      if (request === this.pendingRequest) this.error.set(toApiError(error));
     }
   }
 
